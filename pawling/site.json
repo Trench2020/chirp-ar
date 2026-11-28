@@ -23,10 +23,10 @@
         "src": "media/clip1-packed.mp4"
       },
       "placement": {
+        "standing": true,
         "height": 1.0,
         "x": 0,
-        "y": 0,
-        "align": "center"
+        "y": 0
       },
       "loop": false
     }

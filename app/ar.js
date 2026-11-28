@@ -249,7 +249,7 @@ ui.startBtn.addEventListener("click", async () => {
   try {
     if (FAKECAM) {
       const { installFakeCamera } = await import("./fake-camera.js");
-      installFakeCamera(new URL(config.hintImage || "target-0.jpg", SITE_BASE).href);
+      installFakeCamera(new URL(config.hintImage || "target-0.jpg", SITE_BASE).href, params.get("fakecam") === "tilt");
     }
     await startAR();
   } catch (err) {
@@ -310,8 +310,18 @@ async function startAR() {
       mesh.scale.set(w, h, 1);
       // x/y are measured in "sign widths" from the centre of the sign.
       // align "center": the clip's centre sits at x/y. align "bottom": the clip's feet sit at y.
-      const yOffset = (pl.align === "bottom") ? h / 2 : 0;
-      mesh.position.set(pl.x ?? 0, (pl.y ?? 0) + yOffset, pl.z ?? 0.01);
+      if (pl.standing) {
+        // Stand the clip upright on the sign, like a cardboard cut-out:
+        // its feet touch the sign at x/y, its face points toward the sign's bottom edge,
+        // and it rises straight up out of the sign's surface.
+        mesh.rotation.set(Math.PI / 2, 0, 0);
+        mesh.position.set(pl.x ?? 0, pl.y ?? 0, h / 2 + (pl.lift ?? 0));
+        mesh.material.side = THREE.DoubleSide;
+        mesh.material.needsUpdate = true;
+      } else {
+        const yOffset = (pl.align === "bottom") ? h / 2 : 0;
+        mesh.position.set(pl.x ?? 0, (pl.y ?? 0) + yOffset, pl.z ?? 0.01);
+      }
       mesh.visible = true;
     };
     if (p.video.readyState >= 1) fit(); else p.video.addEventListener("loadedmetadata", fit, { once: true });

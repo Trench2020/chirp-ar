@@ -73,6 +73,23 @@ Common setups:
 
 Small changes (0.1 at a time) are easiest to judge.
 
+### Standing upright vs. lying flat
+
+Add `"standing": true` to a clip's `placement` and Chirp stands **up out of the sign**, like a
+cardboard cut-out on a table, instead of lying flat on it like a sticker. (Pawling uses this.)
+
+```json
+"placement": { "standing": true, "height": 1.0, "x": 0, "y": 0 }
+```
+
+- `x` / `y` are where his **feet** touch the sign (0, 0 = centre). `"y": -0.3` moves him toward
+  the front (bottom) edge; `"y": 0.3` toward the back.
+- He faces whoever is standing at the sign's **bottom edge**.
+- `align` isn't used in standing mode.
+- **Only use it on signs that lie flat or tilt back** (tables, lecterns, ground panels). On a sign
+  hanging on a wall or upright post, "standing" would make Chirp stick straight out toward the
+  visitor, sideways. For upright signs, remove `"standing": true` so he sits on the sign's face.
+
 ### Loop or play once
 
 `"loop": false` → plays once, then shows a **Watch again** button.
@@ -160,7 +177,8 @@ python tools/dev-server.py
 ```
 
 Then open `http://localhost:8123/pawling/?fakecam=1&debug=1` in Chrome. `fakecam` replaces
-the webcam with a moving picture of the sign, and `debug` shows frame rate and tracking state.
+the webcam with a moving picture of the sign (`?fakecam=tilt` shows it at an angle, as if it
+lies on a table, which is the way to check a "standing" clip), and `debug` shows frame rate and tracking state.
 `?debug=1` also works on the live site, on a phone.
 
 ---
