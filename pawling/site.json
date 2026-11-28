@@ -1,0 +1,34 @@
+{
+  "title": "Kane House Museum",
+  "subtitle": "Pawling, NY",
+  "intro": "Sergeant Chirp has a dispatch for you! Tap below, then point your camera at the sign.",
+  "startButton": "Tap to start",
+  "hint": "Point your camera at the sign",
+  "hintImage": "target-0.jpg",
+  "targets": "targets.mind",
+
+  "tracking": {
+    "filterMinCF": 0.0001,
+    "filterBeta": 0.001,
+    "warmupTolerance": 5,
+    "missTolerance": 10
+  },
+
+  "interactions": [
+    {
+      "target": 0,
+      "title": "Bubbles test clip (stand-in for Chirp)",
+      "video": {
+        "mode": "packed",
+        "src": "media/clip1-packed.mp4"
+      },
+      "placement": {
+        "height": 1.0,
+        "x": 0,
+        "y": 0,
+        "align": "center"
+      },
+      "loop": false
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chirp AR – Target Compiler</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #14334f; }
+  h1 { font-size: 1.4rem; }
+  ol li { margin-bottom: .4rem; }
+  .box { border: 2px dashed #14334f55; border-radius: 12px; padding: 1rem; margin: 1rem 0; }
+  button { background: #e30613; color: #fff; border: 0; border-radius: 999px; padding: .7rem 1.4rem; font-size: 1rem; cursor: pointer; }
+  button:disabled { opacity: .4; cursor: default; }
+  #thumbs { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .5rem; }
+  #thumbs figure { margin: 0; text-align: center; font-size: .75rem; }
+  #thumbs img { height: 110px; border: 1px solid #ccc; }
+  progress { width: 100%; height: 1.2rem; }
+  #status { font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Chirp AR – Image Target Compiler</h1>
+<p>Turns sign/plaque images into the <code>targets.mind</code> file MindAR needs. Everything runs in this browser; nothing is uploaded.</p>
+<ol>
+  <li>Choose the image(s). For several plaques at one site, select them all at once – <strong>the order you pick them is the order they are numbered (0, 1, 2…)</strong>. Use those numbers as <code>"target"</code> in <code>site.json</code>.</li>
+  <li>Click <strong>Compile</strong> and wait (about 10–60 seconds per image).</li>
+  <li>Click <strong>Download targets.mind</strong> and put the file in the site's folder.</li>
+</ol>
+<div class="box">
+  <input type="file" id="files" accept="image/png,image/jpeg" multiple>
+  <div id="thumbs"></div>
+</div>
+<button id="compile" disabled>Compile</button>
+<button id="download" disabled>Download targets.mind</button>
+<p><progress id="progress" max="100" value="0"></progress></p>
+<p id="status">Pick image(s) to begin.</p>
+
+<script type="module">
+import "../vendor/mindar/mindar-image.prod.js";
+const { Compiler } = window.MINDAR.IMAGE;
+
+const $ = (id) => document.getElementById(id);
+let images = [];
+let blob = null;
+
+function loadImage(src) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => res(img);
+    img.onerror = rej;
+    img.src = src;
+  });
+}
+
+function showThumbs(list) {
+  $("thumbs").innerHTML = "";
+  list.forEach((img, i) => {
+    const f = document.createElement("figure");
+    f.innerHTML = `<img src="${img.src}"><figcaption>target ${i}</figcaption>`;
+    $("thumbs").appendChild(f);
+  });
+}
+
+async function compile() {
+  $("compile").disabled = true;
+  $("download").disabled = true;
+  $("status").textContent = "Compiling… keep this tab open.";
+  const t0 = performance.now();
+  const compiler = new Compiler();
+  await compiler.compileImageTargets(images, (p) => { $("progress").value = p; });
+  const data = await compiler.exportData();
+  blob = new Blob([data], { type: "application/octet-stream" });
+  const secs = ((performance.now() - t0) / 1000).toFixed(1);
+  $("status").textContent = `Done in ${secs}s – ${(blob.size / 1024).toFixed(0)} KB. Click Download.`;
+  $("download").disabled = false;
+  $("compile").disabled = false;
+  return blob;
+}
+
+$("files").addEventListener("change", async (e) => {
+  images = await Promise.all([...e.target.files].map((f) => loadImage(URL.createObjectURL(f))));
+  showThumbs(images);
+  $("compile").disabled = images.length === 0;
+  $("status").textContent = `${images.length} image(s) ready.`;
+});
+$("compile").addEventListener("click", compile);
+$("download").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "targets.mind";
+  a.click();
+});
+
+// Developer shortcut used with tools/dev-server.py:
+// compile.html?auto=1&img=../pawling/target-0.jpg&img=...&out=pawling/targets.mind
+const q = new URLSearchParams(location.search);
+if (q.get("auto")) {
+  images = await Promise.all(q.getAll("img").map(loadImage));
+  showThumbs(images);
+  const b = await compile();
+  const r = await fetch("/__save?path=" + encodeURIComponent(q.get("out")), { method: "POST", body: b });
+  $("status").textContent += " | " + (await r.text());
+  window.__compileResult = $("status").textContent;
+}
+</script>
+</body>
+</html>

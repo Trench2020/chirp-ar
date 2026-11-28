@@ -1,0 +1,9 @@
+# Original, full-size files stay on your computer – they are not needed on the website.
+source-files/
+.claude/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Empty GitHub repository folder that was created here by accident - not part of the website.
+AR Github/
