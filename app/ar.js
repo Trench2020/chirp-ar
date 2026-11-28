@@ -29,13 +29,16 @@ const show = (el, on = true) => { el.hidden = !on; };
 document.body.insertAdjacentHTML("beforeend", `
   <div id="ar"></div>
 
-  <section id="start" class="layer">
-    <img class="logo" src="../app/brand/logo.png" alt="Sergeant Chirp Dispatch">
-    <h1 data-text="title"></h1>
-    <p class="subtitle" data-text="subtitle"></p>
-    <p class="intro" data-text="intro"></p>
-    <button class="btn" id="startBtn" disabled>Loading…</button>
-    <p class="note">Turn your sound on. This uses your camera to find the sign – nothing is recorded or saved.</p>
+  <section id="start" class="layer pending">
+    <img class="logo" id="brandLogo" alt="">
+    <img class="hero" id="brandHero" alt="" hidden>
+    <div class="card">
+      <h1 data-text="title"></h1>
+      <p class="subtitle" data-text="subtitle"></p>
+      <p class="intro" data-text="intro"></p>
+      <button class="btn" id="startBtn" disabled>Loading…</button>
+      <p class="note" data-text="note"></p>
+    </div>
   </section>
 
   <section id="loading" class="layer" hidden>
@@ -49,7 +52,7 @@ document.body.insertAdjacentHTML("beforeend", `
   </section>
 
   <div id="controls">
-    <div id="buffering" class="pill" hidden><div class="spinner" style="width:24px;height:24px;border-width:3px"></div><span>Loading Chirp…</span></div>
+    <div id="buffering" class="pill" hidden><div class="spinner" style="width:24px;height:24px;border-width:3px"></div><span data-text="loadingClip"></span></div>
     <button id="soundBtn" class="btn small light" hidden>🔊 Tap for sound</button>
     <button id="replayBtn" class="btn small" hidden>↻ Watch again</button>
   </div>
@@ -102,15 +105,45 @@ try {
   throw e;
 }
 
+// Branding: each site can have its own look (see "brand" in site.json).
+// Without it, the site uses the Sergeant Chirp Dispatch look.
+const brand = {
+  name: "Sergeant Chirp Dispatch",
+  character: "Chirp",
+  logo: "../app/brand/logo.png",
+  ...(config.brand || {}),
+};
+const siteUrl = (f) => new URL(f, SITE_BASE).href;
+// Keep the start screen invisible until its look has loaded, so it doesn't flash the wrong colours.
+const reveal = () => ui.start.classList.remove("pending");
+if (brand.css) {
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = siteUrl(brand.css);
+  link.onload = link.onerror = reveal;
+  setTimeout(reveal, 4000);
+  document.head.appendChild(link);
+} else {
+  reveal();
+}
+if (brand.className) document.body.classList.add(brand.className);
+$("#brandLogo").src = siteUrl(brand.logo);
+$("#brandLogo").alt = brand.name;
+if (brand.hero) { $("#brandHero").src = siteUrl(brand.hero); $("#brandHero").alt = brand.character; show($("#brandHero")); }
+if (brand.themeColor) document.querySelector('meta[name="theme-color"]')?.setAttribute("content", brand.themeColor);
+if (brand.icon) document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach((l) => { l.href = siteUrl(brand.icon); });
+
 const text = {
   title: config.title ?? "Sergeant Chirp Dispatch",
   subtitle: config.subtitle ?? "",
   intro: config.intro ?? "Sergeant Chirp has a dispatch for you!",
   hint: config.hint ?? "Point your camera at the sign",
   button: config.startButton ?? "Tap to start",
+  note: config.note ?? "Turn your sound on. This uses your camera to find the sign – nothing is recorded or saved.",
+  loadingClip: `Loading ${brand.character}…`,
 };
 document.querySelectorAll("[data-text]").forEach((el) => { el.textContent = text[el.dataset.text]; });
-document.title = `${text.title} – Sergeant Chirp Dispatch`;
+document.title = `${text.title} – ${brand.name}`;
 if (config.hintImage) {
   ui.hintImg.src = new URL(config.hintImage, SITE_BASE).href;
   show(ui.hintImg);
@@ -256,7 +289,7 @@ ui.startBtn.addEventListener("click", async () => {
     console.error(err);
     if (err && err.kind === "network") {
       showError("Weak signal",
-        "We couldn't download everything Sergeant Chirp needs. Check your signal or Wi-Fi and try again.", []);
+        `We couldn't download everything ${brand.character} needs. Check your signal or Wi-Fi and try again.`, []);
     } else if (!window.isSecureContext) {
       showError("Needs a secure link", "The camera only works on an https:// address.", []);
     } else if (!navigator.mediaDevices?.getUserMedia) {

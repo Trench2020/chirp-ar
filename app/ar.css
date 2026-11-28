@@ -37,6 +37,10 @@ html, body {
   background: radial-gradient(ellipse at 50% 30%, #1b4a6d 0%, var(--navy) 55%, var(--navy-dark) 100%);
   gap: 14px;
 }
+#start { transition: opacity .25s ease; }
+#start.pending { opacity: 0; }
+#start .card { display: contents; } /* the Chirp look doesn't use a card; site themes can */
+#start .hero { max-width: 70vw; max-height: 34vh; height: auto; }
 #start .logo { width: min(46vw, 210px); height: auto; filter: drop-shadow(0 6px 14px rgba(0,0,0,.4)); }
 #start h1 {
   font-family: var(--font-head); font-size: clamp(1.5rem, 6.5vw, 2.2rem);

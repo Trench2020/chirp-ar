@@ -1,0 +1,45 @@
+{
+  "title": "Meet Bubbles!",
+  "subtitle": "TLECon 27 · San Diego",
+  "intro": "Bubbles the Elephant has a surprise for you. Tap below, then point your camera at the TLECon sign.",
+  "startButton": "Tap to start",
+  "hint": "Point your camera at the TLECon sign",
+  "note": "Turn your sound up! Your camera is only used to find the sign. Nothing is recorded or saved.",
+  "hintImage": "target-0.jpg",
+  "targets": "targets.mind",
+
+  "brand": {
+    "name": "TLECon 27",
+    "character": "Bubbles",
+    "logo": "brand/tlecon27-logo.webp",
+    "hero": "brand/bubbles.webp",
+    "css": "brand/theme.css",
+    "icon": "brand/icon.png",
+    "themeColor": "#a22b8c"
+  },
+
+  "tracking": {
+    "filterMinCF": 0.0001,
+    "filterBeta": 0.001,
+    "warmupTolerance": 5,
+    "missTolerance": 10
+  },
+
+  "interactions": [
+    {
+      "target": 0,
+      "title": "Bubbles at TLECon 27",
+      "video": {
+        "mode": "packed",
+        "src": "media/clip1-packed.mp4"
+      },
+      "placement": {
+        "standing": true,
+        "height": 1.0,
+        "x": 0,
+        "y": 0
+      },
+      "loop": false
+    }
+  ]
+}

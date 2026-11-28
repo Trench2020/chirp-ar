@@ -129,6 +129,30 @@ sign, give it a busy, high-contrast illustration – Chirp's art works well.
 
 ---
 
+## Give a site its own look (e.g. TLECon 27)
+
+Sites use the Sergeant Chirp look unless their `site.json` has a `"brand"` section. The
+`tlecon27/` site shows how it works: rainbow background, TLECon logo, Bubbles on the start screen.
+
+```json
+"brand": {
+  "name": "TLECon 27",                    ← shown in the browser tab
+  "character": "Bubbles",                 ← used in "Loading Bubbles…"
+  "logo": "brand/tlecon27-logo.webp",     ← top of the start screen
+  "hero": "brand/bubbles.webp",           ← big character picture (optional)
+  "css": "brand/theme.css",               ← colours, fonts, background
+  "icon": "brand/icon.png",               ← home-screen / tab icon
+  "themeColor": "#a22b8c"                 ← phone's address-bar colour
+}
+```
+(The `←` notes are just explanations here. Don't type them into the file.)
+
+To restyle a branded site, swap the pictures in its `brand/` folder (keep the same file names)
+or change the colour codes at the top of its `theme.css`. Logos and characters look best as
+transparent PNG/WebP files about 600–900 px wide. Keep each picture under about 150 KB.
+
+---
+
 ## Several clips at one site (up to 3–4 plaques)
 
 Each clip gets its own plaque. All of a site's plaques go into **one** `targets.mind`:
